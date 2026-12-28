@@ -1,12 +1,12 @@
 import { buildWhatsAppUrl, site } from '../../config/site';
 import { useBooking } from '../../lib/bookingContext';
-import { InstagramIcon, WhatsAppIcon } from '../Icons';
+import { InstagramIcon, TikTokIcon, WhatsAppIcon } from '../Icons';
 import { MoonPhases } from '../Ornaments';
 
 export function Footer() {
   const year = new Date().getFullYear();
   const whatsappUrl = buildWhatsAppUrl();
-  const { instagramUrl, instagramHandle, whatsappDisplay } = site.contact;
+  const { instagramUrl, instagramHandle, tiktokUrl, tiktokHandle, whatsappDisplay } = site.contact;
   const { openBooking, openCatalog } = useBooking();
 
   return (
@@ -109,6 +109,19 @@ export function Footer() {
                   >
                     <InstagramIcon className="h-[1.1rem] w-[1.1rem] shrink-0 text-parchment/80" />
                     {instagramHandle || 'Instagram'}
+                  </a>
+                </li>
+              )}
+              {tiktokUrl && (
+                <li>
+                  <a
+                    href={tiktokUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link-ornate text-[1.2rem]"
+                  >
+                    <TikTokIcon className="h-[1.1rem] w-[1.1rem] shrink-0 text-parchment/80" />
+                    {tiktokHandle || 'TikTok'}
                   </a>
                 </li>
               )}

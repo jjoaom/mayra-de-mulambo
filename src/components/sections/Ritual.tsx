@@ -19,15 +19,26 @@ export function Ritual() {
     const section = sectionRef.current;
     if (!host || !section) return;
 
+    let disposed = false;
     let cleanup: (() => void) | null = null;
-    try {
-      cleanup = mountRitualScene(host, section);
-    } catch {
-      setWebglFailed(true);
-      return;
-    }
 
-    return cleanup;
+    void (async () => {
+      try {
+        const fn = await mountRitualScene(host, section);
+        if (disposed) {
+          fn();
+          return;
+        }
+        cleanup = fn;
+      } catch {
+        if (!disposed) setWebglFailed(true);
+      }
+    })();
+
+    return () => {
+      disposed = true;
+      cleanup?.();
+    };
   }, []);
 
   const { ritual } = site;
@@ -37,7 +48,7 @@ export function Ritual() {
       ref={sectionRef}
       id="sobre"
       aria-labelledby="encruzilhada-titulo"
-      className="relative isolate flex min-h-[82svh] flex-col justify-between overflow-hidden bg-ink py-20 sm:min-h-[90svh] sm:py-24"
+      className="relative isolate flex min-h-[82svh] flex-col justify-between overflow-hidden bg-ink pb-20 pt-4 sm:min-h-[90svh] sm:pb-24 sm:pt-6"
     >
       {/* Palco WebGL 3D (fundo vivo da Encruzilhada) */}
       <div

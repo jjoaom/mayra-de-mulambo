@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { CalendarDays, Menu, X } from 'lucide-react';
 import { buildWhatsAppUrl, site } from '../../config/site';
 import { useBooking } from '../../lib/bookingContext';
-import { InstagramIcon, WhatsAppIcon } from '../Icons';
+import { InstagramIcon, TikTokIcon, WhatsAppIcon } from '../Icons';
 import { MoonPhases } from '../Ornaments';
 
 /**
@@ -298,6 +298,17 @@ export function Header() {
                   >
                     <InstagramIcon className="h-[1.1rem] w-[1.1rem] shrink-0 text-silver" />
                     {site.contact.instagramHandle || 'Instagram'}
+                  </a>
+                )}
+                {site.contact.tiktokUrl && (
+                  <a
+                    href={site.contact.tiktokUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link-ornate flex items-center gap-2.5"
+                  >
+                    <TikTokIcon className="h-[1.1rem] w-[1.1rem] shrink-0 text-silver" />
+                    {site.contact.tiktokHandle || 'TikTok'}
                   </a>
                 )}
               </div>

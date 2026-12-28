@@ -29,6 +29,11 @@ export const site = {
      */
     instagramUrl: 'https://www.instagram.com/mayra_cartomante/',
     instagramHandle: '@mayra_cartomante',
+    /**
+     * TikTok da marca. Enquanto estiver vazio, o link não aparece no site.
+     */
+    tiktokUrl: 'https://www.tiktok.com/@mayra.dmulambo',
+    tiktokHandle: '@mayra.dmulambo',
   },
 
   /** Navegação principal do topo (ordem das seções na página). */
