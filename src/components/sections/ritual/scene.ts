@@ -1442,9 +1442,9 @@ function createContourFireRibbons(
 
   const uvNode = uv();
 
-  const aNormalXZ: any = attribute("aNormalXZ");
+  const aNormalXZ = attribute("aNormalXZ", "vec2");
 
-  const aMeta: any = attribute("aMeta");
+  const aMeta = attribute("aMeta", "vec3");
 
   const t = uTime;
 
@@ -1741,13 +1741,13 @@ function createContourTongues(
 
   const uOrigin = uniform(new THREE.Vector3(0, 0, sigilZ));
 
-  const aBase: any = attribute("aBase");
+  const aBase = attribute("aBase", "vec3");
 
-  const aSize: any = attribute("aSize");
+  const aSize = attribute("aSize", "vec2");
 
-  const aSeed: any = attribute("aSeed");
+  const aSeed = attribute("aSeed", "float");
 
-  const aHeat: any = attribute("aHeat");
+  const aHeat = attribute("aHeat", "float");
 
   const uvNode = uv();
 
@@ -2226,11 +2226,11 @@ function createSigilSmokeSystem(
 
   const uOrigin = uniform(new THREE.Vector3(0, 0, sigilZ));
 
-  const aBase: any = attribute("aBase");
+  const aBase = attribute("aBase", "vec3");
 
-  const aMotion: any = attribute("aMotion");
+  const aMotion = attribute("aMotion", "vec3");
 
-  const aMisc: any = attribute("aMisc");
+  const aMisc = attribute("aMisc", "vec4");
 
   const uvNode = uv();
 

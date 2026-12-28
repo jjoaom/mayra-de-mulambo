@@ -4,7 +4,6 @@ import {
   uv,
   vec2,
   vec3,
-  vec4,
   float,
   sin,
   cos,
@@ -305,7 +304,6 @@ export function createSigilContourFlames({
 
   const uTime = uniform(0);
   const uIntensity = uniform(intensity);
-  const uOrigin = uniform(new THREE.Vector3(ox, oy, oz));
 
   const disposables: Array<{ dispose: () => void }> = [];
 

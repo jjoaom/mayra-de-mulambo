@@ -5,8 +5,6 @@ import { vec3, float, mix, smoothstep, normalize, positionLocal } from 'three/ts
    Texturas procedurais, ruído e mapa de ambiente HDR
    ========================================================================== */
 
-const TAU = Math.PI * 2;
-
 export type Rng = () => number;
 
 /** Gerador pseudoaleatório determinístico. */
