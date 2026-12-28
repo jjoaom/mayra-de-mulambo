@@ -16,9 +16,9 @@ import {
   createFlameField,
   createGroundGlowMaterial,
   createHaloSprite,
-  createSigilMaterial,
   type FlameInstance,
 } from './fire';
+import { createSigilFireMaterial, createSigilFireVolume } from './sigilFire';
 import { createPostPipeline } from './post';
 
 const INK_HEX = 0x0a0605;
@@ -315,7 +315,7 @@ export function mountRitualScene(host: HTMLElement, section: HTMLElement): () =>
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
   renderer.setSize(width0, height0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.95;
+  renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   if (isMobile) {
@@ -343,16 +343,16 @@ export function mountRitualScene(host: HTMLElement, section: HTMLElement): () =>
      ------------------------------------------------------------------------ */
   const env = createRitualEnvironment(renderer);
   scene.environment = env.texture;
-  scene.environmentIntensity = 0.62;
+  scene.environmentIntensity = 0.72;
 
   /* ------------------------------------------------------------------------
      Luzes
      ------------------------------------------------------------------------ */
-  const hemi = new THREE.HemisphereLight(0x33415f, 0x1c0d08, 0.12);
+  const hemi = new THREE.HemisphereLight(0x44557a, 0x1b110d, 0.2);
   scene.add(hemi);
 
   // Luar frio vindo de trás/esquerda: sombra longa e definida
-  const moonLight = new THREE.DirectionalLight(0xa9c0ef, 2.5);
+  const moonLight = new THREE.DirectionalLight(0xb6caef, 2.2);
   moonLight.position.set(-5.2, 7.8, -4.4);
   moonLight.target.position.set(0, 1.3, 0);
   moonLight.castShadow = true;
@@ -364,39 +364,45 @@ export function mountRitualScene(host: HTMLElement, section: HTMLElement): () =>
   moonLight.shadow.camera.bottom = -4.2;
   moonLight.shadow.camera.near = 1;
   moonLight.shadow.camera.far = 22;
-  moonLight.shadow.bias = -0.0004;
-  moonLight.shadow.normalBias = 0.035;
-  moonLight.shadow.radius = 3;
+  moonLight.shadow.bias = -0.00035;
+  moonLight.shadow.normalBias = 0.03;
+  moonLight.shadow.radius = 2.5;
   moonLight.shadow.autoUpdate = false;
   moonLight.shadow.needsUpdate = true;
   scene.add(moonLight, moonLight.target);
 
-  // Preenchimento frontal suave (não compete com o luar)
-  const fillLight = new THREE.DirectionalLight(0x8ea4cf, 0.08);
+  // Preenchimento frontal suave (revela forma sem matar o contraste)
+  const fillLight = new THREE.DirectionalLight(0x9ab0d8, 0.22);
   fillLight.position.set(4.6, 3.2, 5.6);
   fillLight.target.position.set(0, 1.3, 0);
   scene.add(fillLight, fillLight.target);
 
+  // Rim frio discreto para destacar o metal do tridente
+  const rimLight = new THREE.DirectionalLight(0xc9d9f5, 0.35);
+  rimLight.position.set(2.8, 4.5, -3.8);
+  rimLight.target.position.set(0, 2.0, 0);
+  scene.add(rimLight, rimLight.target);
+
   // Braseiro: point light em candela com decaimento quadrático
-  const brazierLight = new THREE.PointLight(0xff7d3c, 8, 10, 2);
+  const brazierLight = new THREE.PointLight(0xff7d3c, 6.5, 9, 2);
   brazierLight.position.set(0, 1.0, 0.6);
   if (!isMobile) {
     brazierLight.castShadow = true;
     brazierLight.shadow.mapSize.set(512, 512);
     brazierLight.shadow.camera.near = 0.14;
     brazierLight.shadow.camera.far = 14;
-    brazierLight.shadow.bias = -0.002;
+    brazierLight.shadow.bias = -0.0015;
     brazierLight.shadow.normalBias = 0.03;
     brazierLight.shadow.radius = 2;
   }
   scene.add(brazierLight);
 
   // Cachos de velas (frente esquerda / frente direita) e acento vinho no fundo
-  const candleLightL = new THREE.PointLight(0xffb36b, 1.1, 4.6, 2);
+  const candleLightL = new THREE.PointLight(0xffb36b, 0.95, 4.4, 2);
   candleLightL.position.set(-1.25, 0.82, 1.15);
-  const candleLightR = new THREE.PointLight(0xffb36b, 1.1, 4.6, 2);
+  const candleLightR = new THREE.PointLight(0xffb36b, 0.95, 4.4, 2);
   candleLightR.position.set(1.15, 0.86, 1.12);
-  const wineLight = new THREE.PointLight(0x9c2230, 2.6, 11, 2);
+  const wineLight = new THREE.PointLight(0x9c2230, 2.2, 10, 2);
   wineLight.position.set(0.2, 2.2, -2.6);
   scene.add(candleLightL, candleLightR, wineLight);
 
@@ -410,11 +416,15 @@ export function mountRitualScene(host: HTMLElement, section: HTMLElement): () =>
   const waxGlowTex = createWaxGlowTexture();
   const meltGlowTex = createMeltGlowTexture();
   const floorFadeTex = createRadialFadeTexture(0.22, 0.86);
-  const sigilTex = new THREE.TextureLoader().load('/images/logo-fogo.webp', () => {
-    // Em movimento reduzido o quadro é estático: redesenha quando a arte chega
-    if (prefersReduced) renderStaticFrame();
+  // Máscara emissiva (logo-emissive.png): define ONDE o fogo existe; a aparência é procedural no shader.
+  let sigilReady = false;
+  const sigilTex = new THREE.TextureLoader().load('/images/logo-emissive.png', () => {
+    // Em movimento reduzido o quadro é estático: redesenha quando a máscara chega
+    if (prefersReduced && sigilReady) renderStaticFrame();
   });
-  sigilTex.colorSpace = THREE.SRGBColorSpace;
+  sigilTex.colorSpace = THREE.NoColorSpace;
+  sigilTex.wrapS = THREE.ClampToEdgeWrapping;
+  sigilTex.wrapT = THREE.ClampToEdgeWrapping;
   const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   sigilTex.anisotropy = maxAniso;
 
@@ -445,7 +455,7 @@ export function mountRitualScene(host: HTMLElement, section: HTMLElement): () =>
 
   const groundGlowMat = createGroundGlowMaterial(
     { hot: new THREE.Color(0xff7e3a), deep: new THREE.Color(0x7a1418) },
-    0.4
+    0.28
   );
   const groundGlow = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 7.4), groundGlowMat);
   groundGlow.rotation.x = -Math.PI / 2;
@@ -454,15 +464,41 @@ export function mountRitualScene(host: HTMLElement, section: HTMLElement): () =>
   altarGroup.add(groundGlow);
 
   /* ------------------------------------------------------------------------
-     Sigilo de fogo no chão (arte do logo, mantida viva pelo shader)
+     Sigilo de fogo no chão (máscara emissiva + fogo procedural GLSL)
+     Base incandescente no plano + volume 3D de línguas para fogo realista.
      ------------------------------------------------------------------------ */
-  const sigilMat = createSigilMaterial(sigilTex, 0.86);
   const sigilSize = isMobile ? 4.3 : 5.7;
-  const sigilFire = new THREE.Mesh(new THREE.PlaneGeometry(sigilSize, sigilSize), sigilMat);
+  const sigilZ = isMobile ? -0.05 : -0.16;
+  const sigilFireFx = createSigilFireMaterial({
+    mask: sigilTex,
+    intensity: 0.62,
+    speed: 0.9,
+    noiseScale: 9.0,
+    turbulence: 1.0,
+    distortionStrength: 0.01,
+    edgeSoftness: 0.12,
+  });
+  const sigilFire = new THREE.Mesh(new THREE.PlaneGeometry(sigilSize, sigilSize), sigilFireFx.material);
   sigilFire.rotation.x = -Math.PI / 2;
-  sigilFire.position.set(0, 0.018, isMobile ? -0.05 : -0.16);
+  sigilFire.position.set(0, 0.018, sigilZ);
   sigilFire.renderOrder = 2;
   altarGroup.add(sigilFire);
+
+  // Volume de fogo 3D (raymarch) — cobre TODO o campo emissivo da máscara
+  const sigilFireVolume = createSigilFireVolume({
+    mask: sigilTex,
+    size: { x: sigilSize, z: sigilSize },
+    steps: isMobile ? 18 : 28,
+    intensity: 0.55,
+    speed: 1.0,
+    maxHeight: isMobile ? 0.1 : 0.16,
+    calmZone: [0.5, 0.2, 0.36, 0.11],
+    calmStrength: 0.42,
+  });
+  sigilFireVolume.mesh.position.set(0, 0.022, sigilZ);
+  sigilFireVolume.mesh.renderOrder = 4;
+  altarGroup.add(sigilFireVolume.mesh);
+  sigilReady = true;
 
   /* ------------------------------------------------------------------------
      Garfo de Exu + braseiro no pé
@@ -739,19 +775,27 @@ export function mountRitualScene(host: HTMLElement, section: HTMLElement): () =>
      ------------------------------------------------------------------------ */
   const pointerTarget = { x: 0, y: 0 };
   const pointerCurrent = { x: 0, y: 0 };
+  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const interactive = !isMobile && !prefersReduced && canHover;
+  let isVisible = true;
+  let loopActive = false;
+
   const onPointerMove = (e: PointerEvent) => {
-    if (isMobile || prefersReduced) return;
+    if (!interactive || !isVisible) return;
     const rect = section.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return;
-    pointerTarget.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    pointerTarget.y = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+    pointerTarget.x = THREE.MathUtils.clamp(((e.clientX - rect.left) / rect.width) * 2 - 1, -1, 1);
+    pointerTarget.y = THREE.MathUtils.clamp(((e.clientY - rect.top) / rect.height) * 2 - 1, -1, 1);
   };
-  const onPointerLeave = () => {
+  const resetPointer = () => {
     pointerTarget.x = 0;
     pointerTarget.y = 0;
   };
-  window.addEventListener('pointermove', onPointerMove, { passive: true });
-  section.addEventListener('pointerleave', onPointerLeave, { passive: true });
+  if (interactive) {
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    section.addEventListener('pointerleave', resetPointer, { passive: true });
+    section.addEventListener('pointercancel', resetPointer, { passive: true });
+  }
 
   const drawSize = new THREE.Vector2();
   const updateEmberScale = () => {
@@ -764,8 +808,6 @@ export function mountRitualScene(host: HTMLElement, section: HTMLElement): () =>
   timer.connect(document);
 
   let elapsed = 0;
-  let isVisible = true;
-  let loopActive = false;
 
   const updateFrame = (dt: number) => {
     elapsed += dt;
@@ -775,12 +817,13 @@ export function mountRitualScene(host: HTMLElement, section: HTMLElement): () =>
     flameField.setTime(t);
     emberField.setTime(t);
     groundGlowMat.uniforms.uTime.value = t;
-    sigilMat.uniforms.uTime.value = t;
+    sigilFireFx.setTime(t);
+    sigilFireVolume.setTime(t);
 
     // Luz do braseiro: chama orgânica (três frequências) + tremor de posição
     const flick =
       0.5 * Math.sin(t * 2.3) + 0.3 * Math.sin(t * 6.1 + 1.4) + 0.2 * Math.sin(t * 11.7 + 0.6);
-    brazierLight.intensity = 8 + flick * 1.9;
+    brazierLight.intensity = 6.5 + flick * 1.4;
     brazierLight.position.set(
       Math.sin(t * 5.3) * 0.035,
       1.0 + Math.sin(t * 7.1 + 0.8) * 0.04,
@@ -803,9 +846,9 @@ export function mountRitualScene(host: HTMLElement, section: HTMLElement): () =>
     candleMats.wineBody.emissiveIntensity = 0.23 + flick * 0.06;
 
     // Luzes dos cachos de velas (tremulação suave e defasada)
-    candleLightL.intensity = 1.1 + 0.2 * Math.sin(t * 5.7) + 0.12 * Math.sin(t * 9.3 + 1.1);
-    candleLightR.intensity = 1.05 + 0.2 * Math.sin(t * 5.1 + 2.0) + 0.12 * Math.sin(t * 8.7 + 0.4);
-    wineLight.intensity = 2.6 + Math.sin(t * 1.35) * 0.6;
+    candleLightL.intensity = 0.95 + 0.16 * Math.sin(t * 5.7) + 0.1 * Math.sin(t * 9.3 + 1.1);
+    candleLightR.intensity = 0.9 + 0.16 * Math.sin(t * 5.1 + 2.0) + 0.1 * Math.sin(t * 8.7 + 0.4);
+    wineLight.intensity = 2.2 + Math.sin(t * 1.35) * 0.45;
 
     // Halos das velas
     for (const c of candleList) {
@@ -815,14 +858,23 @@ export function mountRitualScene(host: HTMLElement, section: HTMLElement): () =>
       c.halo.position.y = c.baseY + Math.sin(t * 8.2 + c.phase) * 0.012;
     }
 
-    // Fumaça flutuando e girando devagar
+    // Fumaça com subida buoyante, deriva lateral e expansão (física simples)
     for (const s of smokeSprites) {
-      const drift = Math.sin(t * s.speed + s.phase);
-      s.sprite.position.x = s.baseX + drift * 0.45;
-      s.sprite.position.y = s.baseY + Math.cos(t * s.speed * 0.7 + s.phase) * 0.22;
-      const scale = s.baseScale + drift * 0.28;
-      s.sprite.scale.set(scale, scale * 0.72, 1);
-      s.sprite.material.rotation = s.baseRot + Math.sin(t * s.speed * 0.6 + s.phase) * 0.18;
+      const cycle = 7.5 / Math.max(0.2, s.speed);
+      const life = ((t + s.phase) % cycle) / cycle; // 0..1
+      const rise = life * (0.95 + s.baseScale * 0.08);
+      const drift = Math.sin(t * (s.speed * 0.8) + s.phase) * (0.18 + life * 0.42);
+      const swirl = Math.cos(t * (s.speed * 0.45) + s.phase * 1.3) * (0.06 + life * 0.12);
+      s.sprite.position.x = s.baseX + drift + swirl;
+      s.sprite.position.y = s.baseY + rise + Math.sin(t * 0.35 + s.phase) * 0.03;
+      s.sprite.position.z = s.baseZ + Math.cos(t * (s.speed * 0.4) + s.phase) * 0.08;
+      const scale = s.baseScale * (0.78 + life * 0.62);
+      s.sprite.scale.set(scale, scale * (0.72 + life * 0.1), 1);
+      const fadeIn = Math.min(1, life / 0.12);
+      const fadeOut = 1 - Math.max(0, (life - 0.72) / 0.28);
+      (s.sprite.material as THREE.SpriteMaterial).opacity =
+        (isMobile ? 0.1 : 0.09) * fadeIn * fadeOut * (0.7 + 0.3 * Math.sin(t * 0.6 + s.phase));
+      s.sprite.material.rotation = s.baseRot + t * s.speed * 0.16 + Math.sin(t * s.speed * 0.35 + s.phase) * 0.06;
     }
 
     // Paralaxe cinematográfica suave + respiração idle
@@ -882,6 +934,7 @@ export function mountRitualScene(host: HTMLElement, section: HTMLElement): () =>
   const observer = new IntersectionObserver(
     (entries) => {
       isVisible = Boolean(entries[0]?.isIntersecting);
+      if (!isVisible) resetPointer();
       if (isVisible) startLoop();
       else stopLoop();
     },
@@ -894,10 +947,14 @@ export function mountRitualScene(host: HTMLElement, section: HTMLElement): () =>
     observer.disconnect();
     timer.dispose();
     window.removeEventListener('resize', onResize);
-    window.removeEventListener('pointermove', onPointerMove);
-    section.removeEventListener('pointerleave', onPointerLeave);
+    if (interactive) {
+      window.removeEventListener('pointermove', onPointerMove);
+      section.removeEventListener('pointerleave', resetPointer);
+      section.removeEventListener('pointercancel', resetPointer);
+    }
 
     post.dispose();
+    sigilFireVolume.dispose();
 
     scene.traverse((obj) => {
       if (obj instanceof THREE.Mesh || obj instanceof THREE.Points || obj instanceof THREE.Sprite) {

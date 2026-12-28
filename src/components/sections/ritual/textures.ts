@@ -74,10 +74,10 @@ export function createHaloTexture(): THREE.CanvasTexture {
   canvas.height = size;
   const ctx = canvas.getContext('2d')!;
   const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  grad.addColorStop(0, 'rgba(255, 246, 228, 1)');
-  grad.addColorStop(0.16, 'rgba(255, 214, 158, 0.82)');
-  grad.addColorStop(0.38, 'rgba(255, 136, 66, 0.34)');
-  grad.addColorStop(0.68, 'rgba(168, 54, 26, 0.08)');
+  grad.addColorStop(0, 'rgba(255, 250, 236, 1)');
+  grad.addColorStop(0.12, 'rgba(255, 222, 168, 0.9)');
+  grad.addColorStop(0.3, 'rgba(255, 150, 74, 0.42)');
+  grad.addColorStop(0.58, 'rgba(190, 62, 24, 0.12)');
   grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
@@ -85,8 +85,6 @@ export function createHaloTexture(): THREE.CanvasTexture {
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
-
-/** Nuvem de fumaça macia, com bolhas sobrepostas. */
 export function createSmokeTexture(): THREE.CanvasTexture {
   const size = 256;
   const canvas = document.createElement('canvas');
@@ -96,16 +94,17 @@ export function createSmokeTexture(): THREE.CanvasTexture {
   ctx.clearRect(0, 0, size, size);
 
   const blobs = [
-    { x: 128, y: 128, r: 96, a: 0.24 },
-    { x: 96, y: 112, r: 66, a: 0.18 },
-    { x: 162, y: 118, r: 62, a: 0.17 },
-    { x: 134, y: 154, r: 64, a: 0.14 },
-    { x: 118, y: 92, r: 52, a: 0.15 },
+    { x: 128, y: 132, r: 98, a: 0.2 },
+    { x: 96, y: 112, r: 70, a: 0.16 },
+    { x: 164, y: 118, r: 66, a: 0.15 },
+    { x: 134, y: 154, r: 72, a: 0.13 },
+    { x: 118, y: 90, r: 54, a: 0.12 },
+    { x: 150, y: 96, r: 44, a: 0.1 },
   ];
   for (const b of blobs) {
     const g = ctx.createRadialGradient(b.x, b.y, 4, b.x, b.y, b.r);
-    g.addColorStop(0, `rgba(195, 162, 158, ${b.a})`);
-    g.addColorStop(0.55, `rgba(110, 46, 48, ${b.a * 0.45})`);
+    g.addColorStop(0, `rgba(210, 188, 184, ${b.a})`);
+    g.addColorStop(0.45, `rgba(128, 72, 70, ${b.a * 0.55})`);
     g.addColorStop(1, 'rgba(12, 7, 6, 0)');
     ctx.fillStyle = g;
     ctx.beginPath();
@@ -117,8 +116,6 @@ export function createSmokeTexture(): THREE.CanvasTexture {
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
-
-/** Pedra/terra irregular: bump + rugosidade do chão (mapa de dados, linear). */
 export function createStoneNoiseTexture(): THREE.CanvasTexture {
   const size = 256;
   const canvas = document.createElement('canvas');
@@ -128,14 +125,16 @@ export function createStoneNoiseTexture(): THREE.CanvasTexture {
   const img = ctx.createImageData(size, size);
   const fbm = makeFbmSampler(0x51a7e, [4, 8, 16, 32, 64]);
   const grain = mulberry32(0x9e3779b9);
+  const crack = makeFbmSampler(0x77c0de, [16, 32, 64]);
 
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const u = x / size;
       const v = y / size;
       const base = fbm(u, v);
-      const speck = (grain() - 0.5) * 0.16;
-      const value = Math.min(1, Math.max(0.3, 0.4 + base * 0.5 + speck));
+      const speck = (grain() - 0.5) * 0.18;
+      const fissure = Math.pow(Math.abs(crack(u, v) - 0.5) * 2, 2.2) * 0.18;
+      const value = Math.min(1, Math.max(0.2, 0.34 + base * 0.62 + speck - fissure));
       const i = (y * size + x) * 4;
       const c = Math.round(value * 255);
       img.data[i] = c;
@@ -153,8 +152,6 @@ export function createStoneNoiseTexture(): THREE.CanvasTexture {
   tex.repeat.set(6, 6);
   return tex;
 }
-
-/** Brasas: crosta escura com veios e núcleos incandescentes (mapa emissivo colorido). */
 export function createCoalEmissiveTexture(): THREE.CanvasTexture {
   const size = 128;
   const canvas = document.createElement('canvas');
@@ -172,13 +169,13 @@ export function createCoalEmissiveTexture(): THREE.CanvasTexture {
       const n = fbm(u, v);
       const detail = fbmDetail(u, v);
       // Núcleos quentes com rachaduras incandescentes sobre a crosta
-      const heat = Math.min(1, Math.max(0, (n - 0.38) / 0.26));
-      const crack = Math.pow(1 - Math.abs(detail - 0.5) * 2, 3);
-      const t = Math.pow(heat, 1.2) * (0.5 + 0.5 * crack);
-      // Rampa de cor: rubro profundo -> laranja -> ouro claro (sem vermelho puro)
-      const r = Math.min(1, Math.max(0, t * 2.2));
-      const g = Math.min(1, Math.max(0, (t - 0.18) * 1.15));
-      const b = Math.min(1, Math.max(0, (t - 0.62) * 0.7));
+      const heat = Math.min(1, Math.max(0, (n - 0.34) / 0.3));
+      const crack = Math.pow(1 - Math.abs(detail - 0.5) * 2, 2.4);
+      const t = Math.pow(heat, 1.05) * (0.45 + 0.65 * crack);
+      // Rampa: rubro profundo -> laranja -> ouro claro
+      const r = Math.min(1, Math.max(0, t * 2.4));
+      const g = Math.min(1, Math.max(0, (t - 0.16) * 1.25));
+      const b = Math.min(1, Math.max(0, (t - 0.68) * 0.8));
       const i = (y * size + x) * 4;
       img.data[i] = Math.round(r * 255);
       img.data[i + 1] = Math.round(g * 255);
@@ -194,8 +191,6 @@ export function createCoalEmissiveTexture(): THREE.CanvasTexture {
   tex.wrapT = THREE.RepeatWrapping;
   return tex;
 }
-
-/** Gradiente vertical: cera translúcida acesa perto da chama, escura na base. */
 export function createWaxGlowTexture(): THREE.CanvasTexture {
   const width = 8;
   const height = 128;

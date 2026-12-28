@@ -82,11 +82,7 @@ export function Ritual() {
       {/* Rodapé atmosférico com invocação discreta e CTA */}
       <div className="relative z-10 mx-auto mt-auto w-full max-w-2xl px-5 pt-72 text-center sm:px-8 sm:pt-80">
         <Reveal delay={reduceMotion ? 0 : 0.12}>
-          <p className="text-balance font-serif text-[1.22rem] italic leading-relaxed text-parchment/90 drop-shadow-[0_2px_16px_rgba(0,0,0,0.95)] sm:text-[1.4rem]">
-            {ritual.caption}
-          </p>
-
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-4">
             <motion.button
               type="button"
               whileHover={reduceMotion ? undefined : { y: -2 }}

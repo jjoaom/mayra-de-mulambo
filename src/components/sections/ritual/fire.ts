@@ -42,17 +42,18 @@ const FLAME_VERTEX = /* glsl */ `
     vHeat = aHeat;
 
     float t = uTime;
-    // Flicker orgânico: três frequências desencontradas por instância
+    // Flicker organico: frequencias desencontradas por instancia
     float flick = 1.0
-      + 0.075 * sin(t * 8.3 + aSeed * 21.0)
-      + 0.050 * sin(t * 14.9 + aSeed * 37.0)
-      + 0.035 * sin(t * 3.1 + aSeed * 5.0);
-    float wide = 1.0 - 0.045 * sin(t * 10.7 + aSeed * 17.0);
+      + 0.085 * sin(t * 8.3 + aSeed * 21.0)
+      + 0.055 * sin(t * 14.9 + aSeed * 37.0)
+      + 0.03  * sin(t * 3.1 + aSeed * 5.0);
+    float wide = 1.0 - 0.05 * sin(t * 10.7 + aSeed * 17.0);
     // Vento leve inclina a chama inteira (mais no topo)
-    float lean = sin(t * 1.25 + aSeed * 6.2831) * 0.034 + sin(t * 3.3 + aSeed * 12.0) * 0.014;
+    float lean = sin(t * 1.15 + aSeed * 6.2831) * 0.045 + sin(t * 3.4 + aSeed * 12.0) * 0.018;
+    float puff = 1.0 + 0.03 * sin(t * 5.2 + aSeed * 9.0);
 
     vec4 mv = modelViewMatrix * vec4(aBase, 1.0);
-    mv.x += position.x * aSize.x * wide + position.y * aSize.y * lean;
+    mv.x += position.x * aSize.x * wide * puff + position.y * aSize.y * lean;
     mv.y += position.y * aSize.y * flick;
     gl_Position = projectionMatrix * mv;
   }
@@ -86,10 +87,11 @@ const FLAME_FRAGMENT = /* glsl */ `
   float fbm(vec2 p) {
     float v = 0.0;
     float a = 0.5;
-    for (int i = 0; i < 3; i++) {
+    mat2 rot = mat2(0.8, -0.6, 0.6, 0.8);
+    for (int i = 0; i < 4; i++) {
       v += a * vnoise(p);
-      p = p * 2.03 + vec2(17.3, 9.1);
-      a *= 0.5;
+      p = rot * p * 2.06 + vec2(17.3, 9.1);
+      a *= 0.52;
     }
     return v;
   }
@@ -100,44 +102,48 @@ const FLAME_FRAGMENT = /* glsl */ `
     float y = clamp(vUv.y, 0.0, 1.0);
     float x = vUv.x - 0.5;
 
-    // Turbulência que sobe e dobra a língua de fogo
-    float n1 = fbm(vec2(x * 2.6 + seed, y * 2.4 - t * 1.45 + seed * 0.3));
-    float n2 = fbm(vec2(x * 5.2 - seed, y * 5.8 - t * 2.40 + seed));
-    float warp = (n1 - 0.5) * 0.4 + (n2 - 0.5) * 0.18;
+    // Turbulencia ascendente que dobra a lingua de fogo
+    float n1 = fbm(vec2(x * 2.8 + seed, y * 2.2 - t * 1.75 + seed * 0.3));
+    float n2 = fbm(vec2(x * 5.4 - seed * 0.7, y * 5.4 - t * 2.7 + seed));
+    float n3 = vnoise(vec2(x * 8.0 + seed, y * 9.0 - t * 4.2));
+    float warp = (n1 - 0.5) * 0.42 + (n2 - 0.5) * 0.2;
 
     // Perfil de gota: base arredondada, ventre e ponta afilada
-    float taper = pow(max(1.0 - y, 0.0), 0.82);
-    float belly = 0.72 + 0.28 * smoothstep(0.0, 0.22, y);
-    float width = 0.31 * taper * belly;
-    float nx = (x + warp * y * 1.25) / max(width, 0.001);
+    float taper = pow(max(1.0 - y, 0.0), 0.78);
+    float belly = 0.68 + 0.32 * smoothstep(0.0, 0.24, y);
+    float width = 0.33 * taper * belly;
+    float nx = (x + warp * y * 1.35) / max(width, 0.001);
 
-    // Máscara do corpo + erosão irregular na ponta (línguas soltas)
-    float body = 1.0 - smoothstep(0.38, 1.0, abs(nx));
-    float erosion = smoothstep(0.55, 0.98, y) * (0.35 + 0.65 * n2);
-    body = clamp(body - erosion * 0.85, 0.0, 1.0);
-    body *= smoothstep(0.0, 0.055, y);
+    // Corpo + erosao irregular na ponta (linguas soltas)
+    float body = 1.0 - smoothstep(0.34, 1.0, abs(nx));
+    float erosion = smoothstep(0.48, 0.98, y) * (0.3 + 0.7 * n2);
+    float holes = smoothstep(0.62, 0.95, y) * smoothstep(0.72, 0.35, n3) * 0.25;
+    body = clamp(body - erosion * 0.9 - holes, 0.0, 1.0);
+    body *= smoothstep(0.0, 0.05, y);
 
-    float edge = body;
-    if (edge <= 0.002) discard;
+    if (body <= 0.002) discard;
 
-    // Camadas de cor: núcleo quente, corpo âmbar, borda rubra e base azulada
-    float core = smoothstep(0.5, 0.98, body) * (1.0 - smoothstep(0.4, 0.85, y));
-    float baseBlue = (1.0 - smoothstep(0.02, 0.24, y)) * smoothstep(0.15, 0.75, body);
+    // Cor: nucleo quente, corpo ambar, borda rubra e base azulada
+    float core = smoothstep(0.45, 0.98, body) * (1.0 - smoothstep(0.32, 0.82, y));
+    float hotMid = smoothstep(0.15, 0.75, body) * (1.0 - smoothstep(0.55, 0.95, y));
+    float baseBlue = (1.0 - smoothstep(0.02, 0.22, y)) * smoothstep(0.12, 0.72, body);
 
-    vec3 cOuter = vec3(0.88, 0.12, 0.02);
-    vec3 cMid = vec3(1.00, 0.4, 0.05);
-    vec3 cCore = vec3(1.00, 0.8, 0.42);
-    vec3 cBlue = vec3(0.12, 0.3, 1.0);
+    vec3 cSoot = vec3(0.35, 0.04, 0.01);
+    vec3 cOuter = vec3(0.92, 0.14, 0.02);
+    vec3 cMid = vec3(1.00, 0.45, 0.06);
+    vec3 cCore = vec3(1.00, 0.86, 0.52);
+    vec3 cBlue = vec3(0.10, 0.28, 1.0);
 
-    vec3 col = mix(cOuter, cMid, smoothstep(0.0, 0.7, edge));
-    col = mix(col, cCore, core * 0.72);
-    col = mix(col, cBlue, baseBlue * 0.6);
+    vec3 col = mix(cSoot, cOuter, smoothstep(0.0, 0.35, body));
+    col = mix(col, cMid, hotMid);
+    col = mix(col, cCore, core * 0.85);
+    col = mix(col, cBlue, baseBlue * 0.55);
 
-    // Ondulação de brilho subindo pela chama
-    float lick = 0.82 + 0.36 * vnoise(vec2(seed * 3.1, y * 5.0 - t * 2.6));
+    float lick = 0.8 + 0.38 * vnoise(vec2(seed * 3.1, y * 5.0 - t * 2.8));
+    float flicker = 0.92 + 0.08 * sin(t * 18.0 + seed * 10.0);
 
-    float intensity = (0.2 + edge * 0.52) * lick * uIntensity * vHeat;
-    float alpha = pow(edge, 1.2) * (1.0 - baseBlue * 0.25);
+    float intensity = (0.18 + body * 0.58) * lick * flicker * uIntensity * vHeat;
+    float alpha = pow(body, 1.05) * (0.9 - baseBlue * 0.2);
 
     gl_FragColor = vec4(col * intensity, alpha);
 
@@ -222,39 +228,41 @@ const EMBER_VERTEX = /* glsl */ `
   uniform float uTime;
   uniform float uScale;
 
-  attribute vec4 aMotion; // velocidade do ciclo, subida máxima, órbita, giro da órbita
-  attribute vec4 aMisc;   // fase, tamanho, tom (0 quente -> 1 rubro), cintilação
+  attribute vec4 aMotion; // velocidade do ciclo, subida maxima, orbita, giro da orbita
+  attribute vec4 aMisc;   // fase, tamanho, tom (0 quente -> 1 rubro), cintilacao
 
   varying vec3 vColor;
   varying float vAlpha;
 
   void main() {
     float life = fract(aMisc.x + uTime * aMotion.x);
-    float rise = life * aMotion.y;
-    float swirl = aMisc.x * 6.2831 + life * 5.0 + uTime * aMotion.w;
-    float spread = 0.25 + life * 0.9;
+    // Subida com desaceleracao (arrasto) + leve flutuacao
+    float rise = aMotion.y * (1.0 - pow(1.0 - life, 2.2));
+    float swirl = aMisc.x * 6.2831 + life * 4.5 + uTime * aMotion.w;
+    float spread = 0.18 + life * 1.05;
+    float turbulence = sin(uTime * 1.6 + aMisc.x * 33.0) * 0.04 * life;
 
     vec3 p = position;
-    p.x += cos(swirl) * aMotion.z * spread + sin(position.y * 2.3 + aMisc.x * 21.0 + uTime * 0.8) * 0.20 * life;
-    p.z += sin(swirl) * aMotion.z * spread + cos(position.y * 1.9 + aMisc.x * 17.0 + uTime * 0.7) * 0.16 * life;
-    p.y += rise + sin(uTime * 2.1 + aMisc.x * 39.0) * 0.05;
+    p.x += cos(swirl) * aMotion.z * spread + sin(position.y * 2.3 + aMisc.x * 21.0 + uTime * 0.9) * 0.22 * life;
+    p.z += sin(swirl) * aMotion.z * spread + cos(position.y * 1.9 + aMisc.x * 17.0 + uTime * 0.75) * 0.18 * life;
+    p.y += rise + turbulence;
 
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
 
-    float fadeIn = smoothstep(0.0, 0.06, life);
-    float fadeOut = 1.0 - smoothstep(0.55, 1.0, life);
+    float fadeIn = smoothstep(0.0, 0.08, life);
+    float fadeOut = 1.0 - smoothstep(0.45, 1.0, life);
     float twinkle = 0.55 + 0.45 * sin(uTime * aMisc.w + aMisc.x * 57.0);
 
-    float shrink = mix(1.0, 0.35, life);
+    float shrink = mix(1.0, 0.28, life);
     gl_PointSize = clamp(aMisc.y * shrink * uScale / max(-mv.z, 0.1), 1.0, 96.0);
 
-    vec3 hot = vec3(1.0, 0.82, 0.45);
-    vec3 warm = vec3(1.0, 0.38, 0.08);
-    vec3 deep = vec3(0.75, 0.10, 0.035);
+    vec3 hot = vec3(1.0, 0.86, 0.52);
+    vec3 warm = vec3(1.0, 0.42, 0.1);
+    vec3 deep = vec3(0.72, 0.1, 0.03);
     vec3 col = mix(hot, warm, smoothstep(0.0, 0.55, aMisc.z));
     col = mix(col, deep, smoothstep(0.5, 1.0, aMisc.z));
-    col *= mix(1.55, 0.65, life); // esfria enquanto sobe
+    col *= mix(1.7, 0.55, life); // esfria enquanto sobe
 
     vColor = col;
     vAlpha = fadeIn * fadeOut * twinkle;
@@ -548,17 +556,18 @@ const GROUND_GLOW_FRAGMENT = /* glsl */ `
   void main() {
     vec2 p = vUv - 0.5;
     float d = length(p) * 2.0;
-    float falloff = pow(max(1.0 - d, 0.0), 2.4);
+    float falloff = pow(max(1.0 - d, 0.0), 2.2);
     if (falloff <= 0.001) discard;
 
-    float n = fbm(vUv * 5.0 + vec2(0.0, uTime * 0.10));
-    float n2 = fbm(vUv * 11.0 - vec2(uTime * 0.07, 0.0));
-    float mottled = 0.65 + 0.35 * n * (0.6 + 0.4 * n2);
-    float flick = 0.82 + 0.18 * sin(uTime * 3.3 + n * 6.0);
+    float n = fbm(vUv * 5.0 + vec2(0.0, uTime * 0.12));
+    float n2 = fbm(vUv * 11.0 - vec2(uTime * 0.08, uTime * 0.03));
+    float tongues = fbm(vUv * 7.5 + vec2(sin(uTime * 0.4) * 0.2, -uTime * 0.18));
+    float mottled = 0.6 + 0.4 * n * (0.65 + 0.35 * n2);
+    float flick = 0.84 + 0.16 * sin(uTime * 3.1 + n * 6.0) + 0.06 * sin(uTime * 7.3 + tongues * 4.0);
 
-    vec3 col = mix(uDeep, uHot, falloff * (0.55 + 0.45 * n));
+    vec3 col = mix(uDeep, uHot, clamp(falloff * (0.5 + 0.5 * n) + tongues * 0.12, 0.0, 1.0));
     float alpha = falloff * mottled * flick * uIntensity;
-    gl_FragColor = vec4(col * (0.55 + falloff * 0.9), alpha);
+    gl_FragColor = vec4(col * (0.6 + falloff * 0.95), alpha);
 
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
