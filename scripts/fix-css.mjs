@@ -1,0 +1,10 @@
+import fs from 'fs';
+let s = fs.readFileSync('src/index.css', 'utf8');
+s = s.replace('line-height: 1.1;', 'line-height: 1.3;');
+s = s.replace('Componentes reutilizǭveis', 'Componentes reutilizáveis');
+s = s.replace('Botǜo principal �?" vinho profundo com fio de prata', 'Botão principal — vinho profundo com fio de prata');
+s = s.replace('Tema �?" identidade visual Mayra de Mulambo', 'Tema — identidade visual Mayra de Mulambo');
+s = s.replace('Nome, t��tulos e pre��os: blackletter medieval leg��vel (Pirata One).', 'Nome, títulos e preços: blackletter medieval legível (Pirata One).');
+s = s.replace("Pirata One s�� tem o peso 400: evita \"negrito falso\" borrado", "Pirata One só tem o peso 400: evita \"negrito falso\" borrado");
+fs.writeFileSync('src/index.css', s, 'utf8');
+console.log('ok');

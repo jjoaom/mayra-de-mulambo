@@ -1,4 +1,4 @@
-﻿import { motion, useReducedMotion, type Transition } from 'framer-motion';
+import { motion, useReducedMotion, type Transition } from 'framer-motion';
 import { ArrowDown } from 'lucide-react';
 import { site } from '../../config/site';
 import { useBooking } from '../../lib/bookingContext';
@@ -7,8 +7,8 @@ import { TarotCard } from '../TarotCard';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-/* Embaralhada periÃ³dica: as duas cartas trocam de lugar e voltam.
-   SÃ³ transform (x, y, rotate) em keyframes leves; nada de layout. */
+/* Embaralhada periódica: as duas cartas trocam de lugar e voltam.
+   Só transform (x, y, rotate) em keyframes leves; nada de layout. */
 const SHUFFLE_TIMES = [0, 0.1, 0.22, 0.3, 0.5, 0.6, 0.72, 0.8, 1];
 
 const SHUFFLE_BACK = {
@@ -47,7 +47,7 @@ export function Hero() {
   return (
     <section
       id="inicio"
-      aria-label="ApresentaÃ§Ã£o de Mayra de Mulambo"
+      aria-label="Apresentação de Mayra de Mulambo"
       className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-ink"
     >
       {/* Camadas de fundo */}
@@ -58,14 +58,14 @@ export function Hero() {
       </div>
 
       <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 items-center gap-8 px-5 pb-20 pt-28 sm:px-8 sm:pt-32 lg:grid-cols-12 lg:gap-8 lg:pb-24 lg:pt-36">
-        {/* Altar em arco gÃ³tico: selo, tridente, cartas e velas */}
+        {/* Altar em arco gótico: selo, tridente, cartas e velas */}
         <motion.div
           {...fade(0.15)}
           className="order-1 mx-auto w-full max-w-[330px] sm:max-w-[400px] lg:order-2 lg:col-span-5 lg:max-w-[430px] xl:max-w-[470px]"
         >
           <div className="relative mb-12 sm:mb-14">
             <div className="relative aspect-[5/6]">
-              {/* halo atrÃ¡s do arco */}
+              {/* halo atrás do arco */}
               <div
                 aria-hidden="true"
                 className="anim-glow absolute -inset-8 -z-10 rounded-t-full rounded-b-3xl bg-[radial-gradient(55%_45%_at_50%_50%,rgba(120,28,24,0.5),transparent_72%)] blur-2xl"
@@ -133,7 +133,7 @@ export function Hero() {
                 className="anim-float pointer-events-none absolute bottom-[13%] left-[-8%] z-10 h-[62%] w-auto opacity-95 drop-shadow-[0_16px_26px_rgba(0,0,0,0.85)] sm:left-[-10%]"
               />
 
-              {/* cartas de tarÃ´: entram e, de tempos em tempos, se embaralham */}
+              {/* cartas de tarô: entram e, de tempos em tempos, se embaralham */}
               <div aria-hidden="true" className="pointer-events-none absolute inset-0">
                 <motion.div
                   className="absolute bottom-[15%] right-[18%] z-10 w-[20%] aspect-[10/17]"
@@ -155,7 +155,7 @@ export function Hero() {
                 </motion.div>
               </div>
 
-              {/* velas procedurais: chamas que oscilam e fumaÃ§a que sobe */}
+              {/* velas procedurais: chamas que oscilam e fumaça que sobe */}
               <Candles className="pointer-events-none absolute -bottom-[12%] left-1/2 z-30 w-[116%] max-w-none -translate-x-1/2 drop-shadow-[0_18px_26px_rgba(0,0,0,0.55)]" />
             </div>
           </div>
@@ -166,14 +166,14 @@ export function Hero() {
           <motion.h1 {...fade(0)} className="font-display font-bold leading-[1] tracking-[0.02em]">
             <span className="sr-only">{site.brand.name}</span>
             <span aria-hidden="true" className="block">
-              <span className="metal-text block pb-2 text-[clamp(3.5rem,16.5vw,7.6rem)] leading-[0.95]">
+              <span className="metal-text block pb-2 text-[clamp(3.5rem,16.5vw,7.6rem)] leading-[1]">
                 {site.brand.firstName}
               </span>
               <span className="mt-0.5 flex items-baseline justify-center gap-3 sm:gap-5 lg:justify-start">
                 <span className="ember-text font-blackletter text-[clamp(1.9rem,7vw,3.4rem)] font-normal leading-none tracking-normal">
                   {site.brand.connector}
                 </span>
-                <span className="metal-text text-[clamp(2.65rem,12.4vw,5.95rem)] leading-[1.05]">
+                <span className="metal-text text-[clamp(2.65rem,12.4vw,5.95rem)] leading-[1.1]">
                   {site.brand.lastName}
                 </span>
               </span>
@@ -239,7 +239,7 @@ export function Hero() {
         </span>
       </a>
 
-      {/* TransiÃ§Ã£o suave para a prÃ³xima seÃ§Ã£o */}
+      {/* Transição suave para a próxima seção */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 z-[15] h-20 bg-gradient-to-t from-ink to-transparent"

@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CalendarDays, Menu, X } from 'lucide-react';
@@ -8,8 +8,8 @@ import { InstagramIcon, WhatsAppIcon } from '../Icons';
 import { MoonPhases } from '../Ornaments';
 
 /**
- * SeÃ§Ãµes observadas pelo scrollspy. CatÃ¡logo e agendamento sÃ£o a mesma
- * seÃ§Ã£o (#consultas); qual link fica aceso depende da visÃ£o aberta.
+ * Seções observadas pelo scrollspy. Catálogo e agendamento são a mesma
+ * seção (#consultas); qual link fica aceso depende da visão aberta.
  */
 const SPY_IDS = ['inicio', 'regras', 'consultas', 'sobre'];
 const NAV_IDS = new Set(site.nav.map((item) => item.id));
@@ -22,7 +22,7 @@ export function Header() {
   const closeRef = useRef<HTMLButtonElement>(null);
   const { view, openBooking, openCatalog } = useBooking();
 
-  /** "Consultas" e "Agendar" apontam para a mesma seÃ§Ã£o, cada um abre uma visÃ£o. */
+  /** "Consultas" e "Agendar" apontam para a mesma seção, cada um abre uma visão. */
   const activeNav = active === 'consultas' ? (view === 'booking' ? 'agendar' : 'consultas') : active;
   const handleNav = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
     if (id === 'consultas') {
@@ -65,7 +65,7 @@ export function Header() {
 
   const closeMenu = useCallback(() => setOpen(false), []);
 
-  /* Trava rolagem, ESC e foco enquanto o menu mobile estÃ¡ aberto */
+  /* Trava rolagem, ESC e foco enquanto o menu mobile está aberto */
   useEffect(() => {
     if (!open) return;
     const previousOverflow = document.body.style.overflow;
@@ -104,7 +104,7 @@ export function Header() {
         {/* Marca */}
         <a
           href="#inicio"
-          aria-label={`${site.brand.name} â€” voltar ao inÃ­cio`}
+          aria-label={`${site.brand.name} — voltar ao início`}
           className="group flex shrink-0 items-center gap-3.5 rounded-sm sm:gap-4"
         >
           <span className="relative inline-flex h-14 w-14 shrink-0 items-center justify-center sm:h-16 sm:w-16 lg:h-[4.5rem] lg:w-[4.5rem]">
@@ -130,8 +130,8 @@ export function Header() {
           </span>
         </a>
 
-        {/* NavegaÃ§Ã£o desktop */}
-        <nav aria-label="NavegaÃ§Ã£o principal" className="hidden items-center gap-9 lg:flex">
+        {/* Navegação desktop */}
+        <nav aria-label="Navegação principal" className="hidden items-center gap-9 lg:flex">
           {site.nav.map((item) => {
             const isActive = activeNav === item.id;
             return (
@@ -172,12 +172,12 @@ export function Header() {
             Agendar
           </button>
 
-          {/* BotÃ£o do menu mobile */}
+          {/* Botão do menu mobile */}
           <button
             ref={toggleRef}
             type="button"
             onClick={() => setOpen(true)}
-            aria-label="Abrir menu de navegaÃ§Ã£o"
+            aria-label="Abrir menu de navegação"
             aria-expanded={open}
             aria-controls="menu-mobile"
             className="-mr-2 inline-flex h-12 w-12 items-center justify-center rounded-sm text-bone transition-colors hover:text-parchment lg:hidden"
@@ -211,7 +211,7 @@ export function Header() {
             <motion.div
               role="dialog"
               aria-modal="true"
-              aria-label="Menu de navegaÃ§Ã£o"
+              aria-label="Menu de navegação"
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
@@ -220,7 +220,7 @@ export function Header() {
             >
               <div className="flex items-center justify-between">
                 <span className="font-serif text-[0.84rem] font-semibold uppercase tracking-[0.32em] text-silver-light">
-                  NavegaÃ§Ã£o
+                  Navegação
                 </span>
                 <button
                   ref={closeRef}
@@ -235,7 +235,7 @@ export function Header() {
 
               <MoonPhases className="mt-3 h-[1.1rem] w-[11.5rem] text-parchment/65" />
 
-              <nav aria-label="NavegaÃ§Ã£o principal (mobile)" className="mt-5">
+              <nav aria-label="Navegação principal (mobile)" className="mt-5">
                 <ul className="flex flex-col">
                   {site.nav.map((item) => (
                     <li key={item.id} className="border-b border-silver/10">
@@ -249,7 +249,7 @@ export function Header() {
                         className="group flex items-center justify-between py-4"
                       >
                         <span
-                          className={`font-serif text-[2rem] leading-none transition-colors ${
+                          className={`font-serif text-[2rem] leading-[1.15] transition-colors ${
                             activeNav === item.id ? 'text-parchment' : 'text-bone group-hover:text-parchment'
                           }`}
                         >
