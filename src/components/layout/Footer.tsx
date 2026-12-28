@@ -32,13 +32,13 @@ export function Footer() {
               className="group inline-flex items-center gap-4 rounded-sm"
             >
               <img
-                src="/images/sigilo.webp"
+                src="/logo-oficial.jpeg"
                 alt=""
                 width={900}
                 height={901}
                 loading="lazy"
                 decoding="async"
-                className="h-16 w-16 object-contain drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] transition-transform duration-700 group-hover:rotate-[10deg] sm:h-20 sm:w-20"
+                className="h-16 w-16 rounded-full object-cover drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] transition-transform duration-700 group-hover:rotate-[10deg] sm:h-20 sm:w-20"
               />
               <span className="flex flex-col leading-none">
                 <span className="font-display text-[1.95rem] leading-none tracking-[0.03em] text-bone sm:text-[2.15rem]">

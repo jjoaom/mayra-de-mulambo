@@ -113,11 +113,11 @@ export function Header() {
               className="absolute inset-0 rounded-full border border-silver/25 bg-[radial-gradient(circle_at_50%_45%,rgba(107,22,27,0.85)_0%,rgba(58,12,14,0.4)_55%,transparent_78%)]"
             />
             <img
-              src="/images/sigilo.webp"
+              src="/logo-oficial.jpeg"
               alt=""
               width={56}
               height={56}
-              className="relative h-[88%] w-[88%] object-contain drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] transition-transform duration-700 ease-out group-hover:rotate-[14deg]"
+              className="relative h-[88%] w-[88%] rounded-full object-cover drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] transition-transform duration-700 ease-out group-hover:rotate-[14deg]"
             />
           </span>
           <span className="flex flex-col leading-none">
@@ -303,12 +303,12 @@ export function Header() {
               </div>
 
               <img
-                src="/images/sigilo.webp"
+                src="/logo-oficial.jpeg"
                 alt=""
                 width={220}
                 height={220}
                 loading="lazy"
-                className="pointer-events-none mt-auto ml-auto -mb-5 -mr-4 h-36 w-36 object-contain opacity-[0.1]"
+                className="pointer-events-none mt-auto ml-auto -mb-5 -mr-4 h-36 w-36 rounded-full object-cover opacity-[0.1]"
               />
             </motion.div>
           </motion.div>

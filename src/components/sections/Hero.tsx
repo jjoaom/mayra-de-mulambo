@@ -106,14 +106,14 @@ export function Hero() {
                 />
                 {/* selo principal, girando bem devagar */}
                 <img
-                  src="/images/selo-mayra.webp"
+                  src="/logo-oficial.jpeg"
                   alt={site.hero.sealAlt}
                   width={900}
                   height={900}
                   loading="eager"
                   fetchPriority="high"
                   decoding="async"
-                  className="anim-spin-slow absolute left-1/2 top-[44%] h-[70%] w-[70%] -translate-x-1/2 -translate-y-1/2 object-contain drop-shadow-[0_24px_44px_rgba(0,0,0,0.85)]"
+                  className="anim-spin-slow absolute left-1/2 top-[44%] h-[70%] w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full object-cover drop-shadow-[0_24px_44px_rgba(0,0,0,0.85)]"
                 />
                 {/* base escura para apoiar as velas */}
                 <div
