@@ -52,20 +52,25 @@ import { createPostPipeline } from "./post";
 const TAU = Math.PI * 2;
 
 const CANDLE_LAYOUT = [
-  { x: -1.68, z: 0.72, h: 0.48, wax: "black" },
+  { x: -1.68, z: 0.72, h: 0.5, wax: "black" },
 
-  { x: -0.92, z: 1.46, h: 0.42, wax: "wine" },
+  { x: -0.92, z: 1.46, h: 0.48, wax: "wine" },
 
-  { x: 0.92, z: 1.46, h: 0.44, wax: "black" },
+  { x: 0.92, z: 1.46, h: 0.52, wax: "black" },
 
-  { x: 1.68, z: 0.72, h: 0.52, wax: "wine" },
+  { x: 1.68, z: 0.72, h: 0.5, wax: "wine" },
 
-  { x: -1.42, z: -0.96, h: 0.62, wax: "black" },
+  { x: -1.42, z: -0.96, h: 0.54, wax: "black" },
 
-  { x: 1.42, z: -0.96, h: 0.6, wax: "wine" },
+  { x: 1.42, z: -0.96, h: 0.52, wax: "wine" },
 
-  { x: 0.48, z: -1.52, h: 0.68, wax: "black" },
+  { x: 0.48, z: -1.52, h: 0.56, wax: "black" },
 ] as const;
+
+type CandleLayoutEntry = Omit<(typeof CANDLE_LAYOUT)[number], "x" | "z"> & {
+  x: number;
+  z: number;
+};
 
 const BRAZIER_FLAMES = [
   { x: 0.02, z: 0.02, w: 0.58, h: 1.22, heat: 1.0 },
@@ -83,7 +88,7 @@ const BRAZIER_FLAMES = [
   { x: 0.28, z: 0.0, w: 0.28, h: 0.38, heat: 0.72 },
 ] as const;
 
-const TRIDENT_BAR_Y = 2.66;
+const TRIDENT_BAR_Y = 2.4;
 
 const TRIDENT_BURIED = 0.75;
 
@@ -2399,13 +2404,13 @@ function createSpearTipGeometry(
 
 /**
 
- * Constroi o Garfo de Exu 3D tradicional (reto, simetrico, forjado).
+ * Constroi um tridente de Pombagira com hastes curvas e pontas inclinadas.
 
  * As pecas sao fundidas por material (2 draw calls).
 
  */
 
-function buildExuTrident(
+function buildPombagiraTrident(
   metalMat: THREE.Material,
 
   darkIronMat: THREE.Material,
@@ -2476,83 +2481,77 @@ function buildExuTrident(
 
   metalParts.push(bandLow);
 
-  const barHalf = 0.75;
-
-  const bar = new THREE.CylinderGeometry(0.046, 0.046, barHalf * 2, 20);
-
-  bar.rotateZ(Math.PI / 2);
-
-  bar.translate(0, BAR_Y, 0);
-
-  metalParts.push(bar);
-
-  for (const side of [-1, 1]) {
-    const finial = new THREE.SphereGeometry(0.058, 18, 12);
-
-    finial.translate(side * barHalf, BAR_Y, 0);
-
-    darkParts.push(finial);
-  }
-
   const hub = new THREE.SphereGeometry(0.082, 20, 14);
 
   hub.scale(1, 0.86, 1);
 
-  hub.translate(0, BAR_Y, 0);
+  hub.translate(0, BAR_Y + 0.045, 0);
 
   darkParts.push(hub);
 
-  const prongs = [
-    { x: -0.655, rod: 0.7, tip: 0.42, rBase: 0.036, rTip: 0.054 },
+  const addProng = (
+    curve: THREE.Curve<THREE.Vector3>,
+    radius: number,
+    tipHeight: number,
+    tipRadius: number,
+    tipEndpoints: readonly (0 | 1)[],
+  ) => {
+    metalParts.push(new THREE.TubeGeometry(curve, 32, radius, 10, false));
+    for (const endpoint of tipEndpoints) {
+      const tipBase = curve.getPoint(endpoint);
+      const tangent = curve.getTangent(endpoint).normalize();
+      if (endpoint === 0) tangent.negate();
 
-    { x: 0, rod: 0.86, tip: 0.46, rBase: 0.038, rTip: 0.06 },
+      const tip = createSpearTipGeometry(tipHeight, tipRadius);
+      tip.applyQuaternion(
+        new THREE.Quaternion().setFromUnitVectors(
+          new THREE.Vector3(0, 1, 0),
+          tangent,
+        ),
+      );
+      tip.translate(tipBase.x, tipBase.y, tipBase.z);
+      metalParts.push(tip);
 
-    { x: 0.655, rod: 0.7, tip: 0.42, rBase: 0.036, rTip: 0.054 },
-  ] as const;
+      const collarT = endpoint === 0 ? 0.08 : 0.92;
+      const collarPosition = curve.getPoint(collarT);
+      const collarTangent = curve.getTangent(collarT).normalize();
+      const collar = new THREE.TorusGeometry(radius + 0.009, 0.01, 8, 20);
+      collar.applyQuaternion(
+        new THREE.Quaternion().setFromUnitVectors(
+          new THREE.Vector3(0, 1, 0),
+          collarTangent,
+        ),
+      );
+      collar.translate(collarPosition.x, collarPosition.y, collarPosition.z);
+      darkParts.push(collar);
+    }
+  };
 
-  const prongBase = BAR_Y + 0.02;
+  const outerSemicircleBaseY = BAR_Y + 0.035;
+  const outerSemicircleRadius = 0.61;
+  const centerProng = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, outerSemicircleBaseY, 0),
+    new THREE.Vector3(0, BAR_Y + 0.3, 0),
+    new THREE.Vector3(0, BAR_Y + 0.53, 0),
+    new THREE.Vector3(0, BAR_Y + 0.76, 0),
+  ]);
+  addProng(centerProng, 0.041, 0.42, 0.06, [1]);
 
-  for (const p of prongs) {
-    const rod = new THREE.CylinderGeometry(
-      p.rBase * 0.8,
-
-      p.rBase,
-
-      p.rod,
-
-      20,
-
-      1,
-
-      false,
-    );
-
-    rod.translate(p.x, prongBase + p.rod / 2, 0);
-
-    metalParts.push(rod);
-
-    const collar = new THREE.TorusGeometry(p.rBase + 0.008, 0.013, 10, 24);
-
-    collar.rotateX(Math.PI / 2);
-
-    collar.translate(p.x, prongBase + 0.045, 0);
-
-    darkParts.push(collar);
-
-    const tip = createSpearTipGeometry(p.tip, p.rTip);
-
-    tip.translate(p.x, prongBase + p.rod - 0.005, 0);
-
-    metalParts.push(tip);
-
-    const tipCollar = new THREE.TorusGeometry(p.rBase * 0.86, 0.009, 8, 22);
-
-    tipCollar.rotateX(Math.PI / 2);
-
-    tipCollar.translate(p.x, prongBase + p.rod + 0.01, 0);
-
-    darkParts.push(tipCollar);
-  }
+  const outerSemicircle = new THREE.CatmullRomCurve3(
+    Array.from({ length: 33 }, (_, index) => {
+      const u = (index / 32) * 2 - 1;
+      const angle = (Math.PI / 2) * u;
+      return new THREE.Vector3(
+        outerSemicircleRadius * Math.sin(angle),
+        outerSemicircleBaseY +
+          outerSemicircleRadius * (1 - Math.cos(angle)),
+        0,
+      );
+    }),
+    false,
+    "centripetal",
+  );
+  addProng(outerSemicircle, 0.037, 0.4, 0.053, [0, 1]);
 
   const addMerged = (
     parts: THREE.BufferGeometry[],
@@ -2578,6 +2577,8 @@ function buildExuTrident(
 
   addMerged(darkParts, darkIronMat);
 
+  group.scale.y = 0.8;
+
   return group;
 }
 
@@ -2587,6 +2588,10 @@ interface WaxDripState {
   topY: number;
 
   minY: number;
+
+  angle: number;
+
+  radius: number;
 
   speed: number;
 
@@ -2639,6 +2644,7 @@ function buildCandleField(
   haloTex: THREE.Texture,
 
   rng: () => number,
+  layout: readonly CandleLayoutEntry[],
 ): { group: THREE.Group; candles: CandleState[] } {
   const group = new THREE.Group();
 
@@ -2658,133 +2664,74 @@ function buildCandleField(
 
   const y0 = 0.02;
 
-  CANDLE_LAYOUT.forEach((pos, idx) => {
+  layout.forEach((pos, idx) => {
     const h = pos.h;
 
-    const split = h * 0.5;
-
-    const bottomH = split;
-
-    const topH = h - split;
-
-    const rBottom = 0.088;
-
-    const rMid = 0.076;
-
-    const rTop = 0.068;
-
+    const bodyRadius = 0.072;
     const radial = 64;
-
-    const lower = new THREE.LatheGeometry(
+    const body = new THREE.LatheGeometry(
       [
-        new THREE.Vector2(rBottom * 0.985, 0),
-
-        new THREE.Vector2(rBottom, bottomH * 0.06),
-
-        new THREE.Vector2(rMid + 0.003, bottomH * 0.88),
-
-        new THREE.Vector2(rMid, bottomH),
+        new THREE.Vector2(0, 0),
+        new THREE.Vector2(bodyRadius * 0.9, 0),
+        new THREE.Vector2(bodyRadius * 0.98, 0.012),
+        new THREE.Vector2(bodyRadius, h * 0.035),
+        new THREE.Vector2(bodyRadius, h * 0.78),
+        new THREE.Vector2(bodyRadius * 0.98, h - 0.07),
+        new THREE.Vector2(bodyRadius * 0.92, h - 0.027),
+        new THREE.Vector2(bodyRadius * 0.72, h - 0.008),
+        new THREE.Vector2(bodyRadius * 0.52, h - 0.022),
+        new THREE.Vector2(bodyRadius * 0.28, h - 0.043),
+        new THREE.Vector2(0, h - 0.048),
       ],
-
       radial,
     );
+    body.translate(pos.x, y0, pos.z);
+    (pos.wax === "black" ? blackBody : redBody).push(body);
 
-    lower.translate(pos.x, y0, pos.z);
-
-    blackBody.push(lower);
-
-    const upper = new THREE.LatheGeometry(
-      [
-        new THREE.Vector2(rMid, 0),
-
-        new THREE.Vector2(rMid - 0.001, topH * 0.08),
-
-        new THREE.Vector2(rTop + 0.004, topH * 0.68),
-
-        new THREE.Vector2(rTop, topH - 0.02),
-
-        new THREE.Vector2(rTop - 0.01, topH - 0.006),
-
-        new THREE.Vector2(rTop - 0.03, topH),
-      ],
-
-      radial,
-    );
-
-    upper.translate(pos.x, y0 + bottomH, pos.z);
-
-    redBody.push(upper);
-
-    const seam = new THREE.TorusGeometry(rMid + 0.002, 0.01, 12, 48);
-
-    seam.rotateX(Math.PI / 2);
-
-    seam.translate(pos.x, y0 + bottomH, pos.z);
-
-    redTrim.push(seam);
-
-    const rim = new THREE.TorusGeometry(rTop - 0.003, 0.011, 12, 48);
-
-    rim.rotateX(Math.PI / 2);
-
-    rim.translate(pos.x, y0 + h - 0.006, pos.z);
-
-    redTrim.push(rim);
-
-    const pool = new THREE.CircleGeometry(0.058, 40);
+    const pool = new THREE.CircleGeometry(0.03, 40);
 
     pool.rotateX(-Math.PI / 2);
 
-    pool.translate(pos.x, y0 + h - 0.011, pos.z);
+    pool.translate(pos.x, y0 + h - 0.042, pos.z);
 
     pools.push(pool);
 
-    const wick = new THREE.CylinderGeometry(0.0042, 0.006, 0.062, 6);
+    const wick = new THREE.CylinderGeometry(0.0042, 0.006, 0.055, 6);
 
     wick.rotateZ(0.16);
 
-    wick.translate(pos.x + 0.002, y0 + h + 0.022, pos.z);
+    wick.translate(pos.x + 0.002, y0 + h - 0.02, pos.z);
 
     wicks.push(wick);
 
-    for (let d = 0; d < 3; d++) {
+    const waxMaterial = pos.wax === "black" ? mats.blackWax : mats.redWax;
+
+    for (let d = 0; d < 2; d++) {
       const angle = rng() * TAU;
-
-      const radius = 0.012 + rng() * 0.006;
-
-      const length = 0.04 + rng() * 0.085;
-
-      const startY = y0 + h * (0.52 + rng() * 0.4);
+      const radius = 0.01 + rng() * 0.004;
+      const length = 0.055 + rng() * 0.045;
+      const startY = y0 + h * (0.45 + rng() * 0.35);
 
       const drip = new THREE.SphereGeometry(1, 8, 6);
-
       drip.scale(radius, length, radius);
-
       drip.translate(
-        pos.x + Math.cos(angle) * (rMid - 0.004),
-
+        pos.x + Math.cos(angle) * (bodyRadius - 0.004),
         startY - length * 0.5,
-
-        pos.z + Math.sin(angle) * (rMid - 0.004),
+        pos.z + Math.sin(angle) * (bodyRadius - 0.004),
       );
-
-      (startY > y0 + bottomH ? redTrim : blackTrim).push(drip);
+      (pos.wax === "black" ? blackTrim : redTrim).push(drip);
     }
 
     const drips: WaxDripState[] = [];
 
     for (let d = 0; d < 2; d++) {
       const angle = idx * 0.9 + d * (Math.PI * 0.85) + rng() * 0.3;
-
-      const radius = 0.012 + rng() * 0.004;
-
-      const len = 0.028 + rng() * 0.018;
-
+      const radius = 0.011 + rng() * 0.004;
+      const len = 0.06 + rng() * 0.035;
       const geo = new THREE.SphereGeometry(1, 10, 8);
-
       geo.scale(radius, len, radius);
 
-      const mat = (d === 0 ? mats.redWax : mats.blackWax).clone();
+      const mat = waxMaterial.clone();
 
       mat.transparent = true;
 
@@ -2798,14 +2745,13 @@ function buildCandleField(
 
       const topY = y0 + h - 0.03 - d * 0.04;
 
-      const minY = y0 + h * (0.28 + d * 0.08);
+      const minY = y0 + h * (0.24 + d * 0.1);
+      const surfaceRadius = bodyRadius - radius * 0.45;
 
       mesh.position.set(
-        pos.x + Math.cos(angle) * (rTop - 0.002),
-
+        pos.x + Math.cos(angle) * surfaceRadius,
         topY,
-
-        pos.z + Math.sin(angle) * (rTop - 0.002),
+        pos.z + Math.sin(angle) * surfaceRadius,
       );
 
       group.add(mesh);
@@ -2816,6 +2762,10 @@ function buildCandleField(
         topY,
 
         minY,
+
+        angle,
+
+        radius: surfaceRadius,
 
         speed: 0.018 + rng() * 0.02,
 
@@ -3123,6 +3073,16 @@ export async function mountRitualScene(
   const sigilSize = isMobile ? 4.3 : 5.7;
 
   const sigilZ = isMobile ? -0.05 : -0.16;
+
+  const candleRadius = sigilSize * 0.5 + 0.1;
+  const candleLayout = CANDLE_LAYOUT.map((candle) => {
+    const sourceRadius = Math.hypot(candle.x, candle.z);
+    return {
+      ...candle,
+      x: (candle.x / sourceRadius) * candleRadius,
+      z: (candle.z / sourceRadius) * candleRadius,
+    };
+  });
 
   const brazierLocalZ = 0.04 - sigilZ;
 
@@ -3618,7 +3578,7 @@ export async function mountRitualScene(
 
   /* ------------------------------------------------------------------------
 
-     Garfo de Exu + braseiro no pe
+     Tridente de Pombagira + braseiro no pe
 
      ------------------------------------------------------------------------ */
 
@@ -3662,7 +3622,7 @@ export async function mountRitualScene(
     envMapIntensity: 1.1,
   });
 
-  const trident = buildExuTrident(tridentSilverMat, tridentDarkMat);
+  const trident = buildPombagiraTrident(tridentSilverMat, tridentDarkMat);
 
   altarGroup.add(trident);
 
@@ -3910,7 +3870,7 @@ export async function mountRitualScene(
 
   const { melt } = candleMats;
 
-  const candleField = buildCandleField(candleMats, haloTex, rng);
+  const candleField = buildCandleField(candleMats, haloTex, rng, candleLayout);
 
   altarGroup.add(candleField.group);
 
@@ -4004,7 +3964,7 @@ export async function mountRitualScene(
 
      ------------------------------------------------------------------------ */
 
-  const candleTops = CANDLE_LAYOUT.map((c) => ({
+  const candleTops = candleLayout.map((c) => ({
     x: c.x,
 
     y: 0.02 + c.h + 0.06,
@@ -4349,10 +4309,16 @@ export async function mountRitualScene(
 
         d.mesh.position.y = d.topY - travel;
 
+        const sideToSide = Math.sin(t * 1.6 + d.phase) * d.amp;
         d.mesh.position.x =
-          c.x + Math.sin(t * 1.6 + d.phase) * d.amp + (di === 0 ? 0.0 : 0.006);
+          c.x +
+          Math.cos(d.angle) * d.radius -
+          Math.sin(d.angle) * sideToSide;
 
-        d.mesh.position.z = c.z + Math.cos(t * 1.3 + d.phase) * d.amp;
+        d.mesh.position.z =
+          c.z +
+          Math.sin(d.angle) * d.radius +
+          Math.cos(d.angle) * sideToSide;
 
         const stretch = 1 + local * 0.85;
 
