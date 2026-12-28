@@ -80,6 +80,21 @@ async function run() {
     console.log(`${job.output.padEnd(24)} ${String(info.width).padStart(4)}x${String(info.height).padEnd(4)}  ${kb(before)} -> ${kb(after)}`);
   }
 
+  // Sigilo de fogo da cena 3D da Encruzilhada Viva: derivado do original em public/
+  const fireLogoPath = path.join(root, 'public', 'logo-fogo.png');
+  const fireLogoOut = path.join(outDir, 'logo-fogo.webp');
+  try {
+    const info = await sharp(fireLogoPath)
+      .resize({ width: 1024, withoutEnlargement: true })
+      .webp({ quality: 80, effort: 6, alphaQuality: 88 })
+      .toFile(fireLogoOut);
+    const before = (await stat(fireLogoPath)).size;
+    const after = (await stat(fireLogoOut)).size;
+    console.log(`logo-fogo.webp           ${String(info.width).padStart(4)}x${String(info.height).padEnd(4)}  ${kb(before)} -> ${kb(after)}`);
+  } catch {
+    console.warn('! Original não encontrado para logo-fogo.webp: public/logo-fogo.png');
+  }
+
   // Favicon e ícone para iOS a partir do sigilo
   const sigil = path.join(srcDir, 'sigilmm.png');
   await sharp(sigil).trim({ threshold: 8 }).resize(256, 256, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toFile(path.join(root, 'public', 'favicon.png'));

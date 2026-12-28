@@ -18,6 +18,7 @@ A navegação do topo (Início, Regras, Consultas, Agendar, Sobre) usa scrollspy
 - **Tipografia**: o nome da marca, os títulos e os preços usam **Pirata One** (medieval blackletter, mais legível em tamanho grande); **UnifrakturCook** aparece só como acento decorativo (o "de" do Hero e a assinatura no Sobre). O corpo do texto fica em **Cormorant Garamond**, com serifa legível. Fonte só nos títulos e no nome, como pedido — nada de blackletter em textos corridos.
 - **Hero como retábulo**: o nome "Mayra de Mulambo" é o elemento dominante. Ao lado (e no topo, no celular), um arco gótico emoldura o sigilo girando devagar, com o tridente, duas cartas de tarô que se embaralham de tempos em tempos e velas procedurais na base.
 - **Velas animadas**: `src/components/Candles.tsx` desenha velas pretas e vinho em SVG, com chamas que oscilam, halo de luz pulsante e fios de fumaça que sobem.
+- **Encruzilhada Viva (cena 3D)**: `src/components/sections/Ritual.tsx` é só a seção e os overlays; o motor Three.js fica em `src/components/sections/ritual/` (`scene.ts`, `textures.ts`, `fire.ts`, `post.ts`). A cena tem ambiente HDR procedural (PMREM) para refletir no tridente de aço forjado fincado no chão, luar frio com sombra, braseiro com luz pontual de chama trêmula, velas com poça de cera acesa, chamas e brasas procedurais em shader na GPU, sigilo de fogo animado no piso (a arte `logo-fogo.webp`, única no chão) e pós-processamento HDR (bloom seletivo no fogo + gradação com vinheta e grão fino) via `renderer.setEffects()`. Com `prefers-reduced-motion`, renderiza um quadro estático; fora da tela, a animação pausa; sem WebGL, cai no fallback com o sigilo.
 - **Cartas em movimento**: `src/components/Deal.tsx` faz os cards de consultas e o card de adicional entrarem como cartas sendo distribuídas (giro e deslocamento curtos, só `transform` e `opacity`, uma vez por elemento). No Hero, as duas cartas trocam de lugar periodicamente.
 - **Paleta**: fundo `#0C0706`, superfícies escuras (`#211B18`, `#3A0C0E`, `#3C2423`), prata envelhecida (`#6E6461`) e prata clara (`#B9ABA8`) em títulos, filetes e ornamentos; osso (`#EDE4DA`) e pergaminho (`#D9CAB8`) nos textos; vinho apenas como acento. Os tokens ficam em `src/index.css` (`@theme`).
 
@@ -67,9 +68,9 @@ O Instagram já está configurado: `instagramUrl: 'https://www.instagram.com/may
 ## Imagens
 
 - Os arquivos originais em `images/` não são alterados nem servidos pelo site.
-- `scripts/optimize-images.mjs` (executado por `npm run images`) recorta bordas transparentes, redimensiona e converte tudo para WebP em `public/images/`, além de gerar `public/favicon.png` e `public/apple-touch-icon.png`.
-- O site usa apenas: `sigilo.webp` (cabeçalho, Hero, menu mobile, Sobre e rodapé), `sigilo-astral.webp` (fundo dos selos no Hero e no Sobre), `sigilo-fogo.webp` e `sigilo-rubro.webp` (cartas do Hero), `tridente.webp` (Hero), `fumaca.webp` (fundo do formulário de agendamento) e `poster-catalogo.webp` (imagem de compartilhamento em `index.html`). As imagens da antiga galeria foram removidas de `public/images/`, mas continuam em `images/` e podem ser regeradas.
-- Para trocar ou adicionar imagens, coloque os arquivos em `images/`, rode `npm run images` e ajuste os nomes/caminhos em `Hero.tsx`, `About.tsx`, `Services.tsx`, `BookingPanel.tsx`, `Header.tsx`, `Footer.tsx` ou `index.html`.
+- `scripts/optimize-images.mjs` (executado por `npm run images`) recorta bordas transparentes, redimensiona e converte tudo para WebP em `public/images/`, além de gerar `public/favicon.png`, `public/apple-touch-icon.png` e o derivado `logo-fogo.webp` a partir de `public/logo-fogo.png`.
+- O site usa apenas: `sigilo.webp` (cabeçalho, Hero, menu mobile, Sobre e rodapé), `sigilo-astral.webp` (fundo dos selos no Hero e no Sobre), `sigilo-fogo.webp` e `sigilo-rubro.webp` (cartas do Hero), `logo-fogo.webp` (sigilo de fogo no piso da cena 3D, derivado de `public/logo-fogo.png`), `tridente.webp` (Hero), `fumaca.webp` (fundo do formulário de agendamento) e `poster-catalogo.webp` (imagem de compartilhamento em `index.html`). As imagens da antiga galeria foram removidas de `public/images/`, mas continuam em `images/` e podem ser regeradas.
+- Para trocar ou adicionar imagens, coloque os arquivos em `images/`, rode `npm run images` e ajuste os nomes/caminhos em `Hero.tsx`, `About.tsx`, `Services.tsx`, `BookingPanel.tsx`, `Header.tsx`, `Footer.tsx` ou `index.html` (a arte do sigilo da cena 3D é a exceção: o original fica em `public/logo-fogo.png` e o `npm run images` gera o WebP usado pela cena).
 
 ## Estrutura
 
@@ -94,7 +95,8 @@ src/
     TarotCard.tsx           carta decorativa (moldura + sigilo), usada no Hero e no baralho
     ShuffleDeck.tsx         baralho decorativo que embaralha na troca catálogo/agendamento
     layout/                 Header (com menu mobile) e Footer
-    sections/               Hero, Rules, Services (seção unificada), BookingPanel, About
+    sections/               Hero, Rules, Services (seção unificada), Ritual (Encruzilhada Viva), BookingPanel, About
+    sections/ritual/        cena 3D da Encruzilhada Viva (scene, textures, fire, post)
     cards/ServiceCard.tsx
 ```
 

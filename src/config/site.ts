@@ -12,7 +12,7 @@ export const site = {
     firstName: 'Mayra',
     connector: 'de',
     lastName: 'Mulambo',
-    role: 'Cartomancia & Leituras de Tarô',
+    role: 'Cartomancia & Leituras com baralho de Pombagira',
   },
 
   contact: {
@@ -52,10 +52,10 @@ export const site = {
   hero: {
     tagline: 'Entre o mistério e a clareza, as cartas dizem o que precisa ser ouvido.',
     description:
-      'Consultas de cartomancia e leituras de tarô, com atendimento reservado e agendamento pelo WhatsApp.',
+      'Consultas de cartomancia e leituras com baralho de Pombagira, com atendimento reservado e agendamento pelo WhatsApp.',
     primaryCta: 'Agendar consulta',
     secondaryCta: 'Ver consultas',
-    highlights: ['Cartomancia', 'Leituras de tarô', 'Horário marcado'],
+    highlights: ['Cartomancia', 'leituras com baralho de Pombagira', 'Horário marcado'],
     sealAlt: 'Selo circular de Mayra de Mulambo com tridente, luas e estrelas em metal envelhecido',
   },
 
@@ -114,12 +114,12 @@ export const site = {
       'Toda consulta começa num ponto de força: o respeito à encruzilhada, à proteção e à verdade que as cartas revelam.',
     ctaLabel: 'Agendar minha leitura',
     canvasAlt:
-      'Cena 3D atmosférica com um tridente reto de Exu em prata envelhecida cravado em pedra escura, cercado por anéis luminosos de ponto riscado, brasas, velas e fumaça suave.',
+      'Cena 3D atmosférica com um tridente de Exu em aço forjado fincado no chão, com um braseiro aceso ao pé, sigilo de fogo no piso, velas, brasas e fumaça suave.',
   },
 
   about: {
     title: 'Uma leitura feita com presença',
-    lead: 'Mayra de Mulambo dedica-se à cartomancia e às leituras de tarô.',
+    lead: 'Mayra de Mulambo dedica-se à cartomancia e às leituras com baralho de Pombagira.',
     /**
      * Textos de apresentação (placeholders editáveis).
      * Substitua pelos textos reais da Mayra. Nenhuma informação biográfica
@@ -138,7 +138,7 @@ export const site = {
   },
 
   footer: {
-    tagline: 'Cartomancia e leituras de tarô.',
+    tagline: 'Cartomancia e leituras com baralho de Pombagira.',
     builtNote: 'Todos os direitos reservados.',
   },
 };

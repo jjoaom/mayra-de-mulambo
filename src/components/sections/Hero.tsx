@@ -7,29 +7,33 @@ import { TarotCard } from '../TarotCard';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-/* Embaralhada periódica: as duas cartas trocam de lugar e voltam.
-   Só transform (x, y, rotate) em keyframes leves; nada de layout. */
-const SHUFFLE_TIMES = [0, 0.1, 0.22, 0.3, 0.5, 0.6, 0.72, 0.8, 1];
+/* Troca orbital em 3D: uma carta mergulha por trás em arco baixo e a outra
+   contorna pela frente com leve perspectiva (rotateY + scale + anticipation). */
+const SHUFFLE_TIMES = [0, 0.08, 0.2, 0.32, 0.5, 0.58, 0.7, 0.82, 1];
 
 const SHUFFLE_BACK = {
-  x: ['0%', '2%', '67%', '67%', '67%', '72%', '2%', '0%', '0%'],
-  y: [0, 0, 3, 0, 0, -10, 2, 0, 0],
-  rotate: [-7, -7, 9, 10, 10, 8, -6, -7, -7],
+  x: ['0%', '-6%', '34%', '70%', '68%', '74%', '36%', '-3%', '0%'],
+  y: [0, 6, 16, 4, 0, -14, -32, -8, 0],
+  rotate: [-7, -11, 2, 12, 10, 13, 2, -9, -7],
+  rotateY: [0, 12, -22, 6, 0, -10, 20, -6, 0],
+  scale: [1, 0.96, 0.9, 1.02, 1, 1.04, 1.08, 0.99, 1],
 };
 
 const SHUFFLE_FRONT = {
-  x: ['0%', '-8%', '-70%', '-67%', '-67%', '-74%', '-8%', '0%', '0%'],
-  y: [0, -18, -24, 0, 0, -16, -20, 0, 0],
-  rotate: [10, 4, -3, -7, -7, -2, 4, 10, 10],
+  x: ['0%', '6%', '-32%', '-72%', '-68%', '-74%', '-34%', '4%', '0%'],
+  y: [0, -10, -34, -6, 0, 8, 18, 4, 0],
+  rotate: [10, 14, -2, -10, -7, -11, 2, 12, 10],
+  rotateY: [0, -14, 24, -6, 0, 12, -20, 6, 0],
+  scale: [1, 1.03, 1.09, 1.02, 1, 0.96, 0.9, 1.02, 1],
 };
 
 const shuffleTransition: Transition = {
-  delay: 4.4,
-  duration: 11,
+  delay: 3.2,
+  duration: 9.2,
   times: SHUFFLE_TIMES,
-  ease: 'easeInOut',
+  ease: [0.42, 0, 0.58, 1],
   repeat: Infinity,
-  repeatDelay: 3.6,
+  repeatDelay: 2.8,
 };
 
 export function Hero() {
@@ -134,23 +138,23 @@ export function Hero() {
               />
 
               {/* cartas de tarô: entram e, de tempos em tempos, se embaralham */}
-              <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ perspective: 900 }}>
                 <motion.div
-                  className="absolute bottom-[15%] right-[18%] z-10 w-[20%] aspect-[10/17]"
+                  className="absolute bottom-[14%] right-[18%] z-10 w-[22%] aspect-[2/3]"
                   animate={reduce ? undefined : SHUFFLE_BACK}
                   transition={shuffleTransition}
                 >
-                  <div className={reduce ? '-rotate-[7deg]' : ''}>
-                    <TarotCard src="/images/sigilo-fogo.webp" />
+                  <div className={reduce ? 'h-full w-full -rotate-[7deg]' : 'h-full w-full'}>
+                    <TarotCard src="/images/carta-verso-card.webp" variant="cover" />
                   </div>
                 </motion.div>
                 <motion.div
-                  className="absolute bottom-[15%] right-[4%] z-20 w-[20%] aspect-[10/17]"
+                  className="absolute bottom-[14%] right-[3%] z-20 w-[22%] aspect-[2/3]"
                   animate={reduce ? undefined : SHUFFLE_FRONT}
                   transition={shuffleTransition}
                 >
-                  <div className={reduce ? 'rotate-[10deg]' : ''}>
-                    <TarotCard src="/images/sigilo-rubro.webp" />
+                  <div className={reduce ? 'h-full w-full rotate-[10deg]' : 'h-full w-full'}>
+                    <TarotCard src="/images/carta-verso-card.webp" variant="cover" />
                   </div>
                 </motion.div>
               </div>

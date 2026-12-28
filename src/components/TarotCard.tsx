@@ -10,9 +10,17 @@ export function TarotCard({ src, className = '', variant = 'art' }: TarotCardPro
   if (variant === 'cover') {
     return (
       <div
-        className={`h-full w-full overflow-hidden rounded-[5px] border border-parchment/35 bg-[#120c0a] shadow-[0_22px_40px_-16px_rgba(0,0,0,0.95),inset_0_0_0_1px_rgba(0,0,0,0.65)] ${className}`}
+        className={`relative h-full w-full overflow-hidden rounded-[6px] border border-transparent bg-[#0c0706] shadow-[0_0_0_1px_oklch(1_0_0/0.12),0_10px_24px_-8px_rgba(0,0,0,0.75),0_26px_48px_-14px_rgba(0,0,0,0.95)] ${className}`}
       >
-        <img src={src} alt="" loading="eager" decoding="async" className="h-full w-full object-cover" />
+        <img
+          src={src}
+          alt=""
+          width={832}
+          height={1248}
+          loading="eager"
+          decoding="async"
+          className="h-full w-full object-cover outline outline-1 -outline-offset-1 outline-[oklch(1_0_0/0.1)]"
+        />
       </div>
     );
   }

@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Website portfolio de Mayra de Mulambo — cartomancia e leituras de tarô.",
+  "description": "Website portfolio de Mayra de Mulambo — cartomancia e leituras com baralho de Pombagira.",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
