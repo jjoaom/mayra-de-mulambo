@@ -1,4 +1,4 @@
-import { buildWhatsAppUrl, site } from '../../config/site';
+﻿import { buildWhatsAppUrl, site } from '../../config/site';
 import { useBooking } from '../../lib/bookingContext';
 import { InstagramIcon, WhatsAppIcon } from '../Icons';
 import { MoonPhases } from '../Ornaments';
@@ -11,7 +11,7 @@ export function Footer() {
 
   return (
     <footer className="relative overflow-hidden border-t border-silver/20 bg-[#090504]">
-      {/* Fio de luz no topo do rodapé */}
+      {/* Fio de luz no topo do rodapÃ© */}
       <div
         aria-hidden="true"
         className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-parchment/40 to-transparent"
@@ -28,17 +28,17 @@ export function Footer() {
           <div className="md:col-span-5">
             <a
               href="#inicio"
-              aria-label={`${site.brand.name} — voltar ao início`}
+              aria-label={`${site.brand.name} â€” voltar ao inÃ­cio`}
               className="group inline-flex items-center gap-4 rounded-sm"
             >
               <img
-                src="/logo-oficial.jpeg"
+                src="/logo-oficial.png"
                 alt=""
                 width={900}
                 height={901}
                 loading="lazy"
                 decoding="async"
-                className="h-16 w-16 rounded-full object-cover drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] transition-transform duration-700 group-hover:rotate-[10deg] sm:h-20 sm:w-20"
+                className="h-16 w-16 object-contain drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] transition-transform duration-700 group-hover:rotate-[10deg] sm:h-20 sm:w-20"
               />
               <span className="flex flex-col leading-none">
                 <span className="font-display text-[1.95rem] leading-none tracking-[0.03em] text-bone sm:text-[2.15rem]">
@@ -54,10 +54,10 @@ export function Footer() {
             </p>
           </div>
 
-          {/* Navegação */}
-          <nav aria-label="Navegação do rodapé" className="md:col-span-4">
+          {/* NavegaÃ§Ã£o */}
+          <nav aria-label="NavegaÃ§Ã£o do rodapÃ©" className="md:col-span-4">
             <h2 className="font-serif text-[0.82rem] font-bold uppercase tracking-[0.3em] text-parchment/85">
-              Navegação
+              NavegaÃ§Ã£o
             </h2>
             <span aria-hidden="true" className="mt-3 block h-px w-10 bg-silver/50" />
             <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3">
@@ -119,10 +119,10 @@ export function Footer() {
         {/* Direitos autorais */}
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-silver/12 pt-6 text-center sm:flex-row sm:text-left">
           <p className="text-[1.08rem] text-silver-light">
-            © {year} {site.brand.name}. {site.footer.builtNote}
+            Â© {year} {site.brand.name}. {site.footer.builtNote}
           </p>
           <p className="font-serif text-[0.8rem] uppercase tracking-[0.26em] text-silver-light/85">
-            Feito com mistério e cuidado
+            Feito com mistÃ©rio e cuidado
           </p>
         </div>
       </div>
