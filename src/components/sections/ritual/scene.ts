@@ -1442,9 +1442,9 @@ function createContourFireRibbons(
 
   const uvNode = uv();
 
-  const aNormalXZ: any = attribute("aNormalXZ");
+  const aNormalXZ = attribute("aNormalXZ", "vec2");
 
-  const aMeta: any = attribute("aMeta");
+  const aMeta = attribute("aMeta", "vec3");
 
   const t = uTime;
 
@@ -1743,11 +1743,11 @@ function createContourTongues(
 
   const aBase: any = attribute("aBase");
 
-  const aSize: any = attribute("aSize");
+  const aSize = attribute("aSize", "vec2");
 
-  const aSeed: any = attribute("aSeed");
+  const aSeed = attribute("aSeed", "float");
 
-  const aHeat: any = attribute("aHeat");
+  const aHeat = attribute("aHeat", "float");
 
   const uvNode = uv();
 
@@ -2009,7 +2009,7 @@ function createSigilEmberSystem(
 
   const aMotion: any = attribute("aMotion");
 
-  const aMisc: any = attribute("aMisc");
+  const aMisc = attribute("aMisc", "vec3");
 
   const phase = aMisc.x.mul(6.28318530718);
 
