@@ -1,14 +1,10 @@
-import { lazy, Suspense } from 'react';
 import { Footer } from './components/layout/Footer';
 import { Header } from './components/layout/Header';
 import { Hero } from './components/sections/Hero';
 import { Rules } from './components/sections/Rules';
+import { Ritual } from './components/sections/Ritual';
 import { Services } from './components/sections/Services';
 import { BookingProvider } from './lib/bookingContext';
-
-const Ritual = lazy(() =>
-  import('./components/sections/Ritual').then((module) => ({ default: module.Ritual }))
-);
 
 export default function App() {
   return (
@@ -23,9 +19,7 @@ export default function App() {
           <Hero />
           <Rules />
           <Services />
-          <Suspense fallback={<div id="sobre" className="min-h-[82svh] bg-ink" />}>
-            <Ritual />
-          </Suspense>
+          <Ritual />
         </main>
         <Footer />
       </div>

@@ -110,7 +110,7 @@ export function Hero() {
                 />
                 {/* selo principal */}
                 <img
-                  src="/logo-oficial.png"
+                  src="/images/logo-oficial.webp"
                   alt={site.hero.sealAlt}
                   width={900}
                   height={900}

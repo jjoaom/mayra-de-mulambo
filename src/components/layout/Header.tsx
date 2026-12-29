@@ -113,7 +113,7 @@ export function Header() {
               className="absolute inset-0 rounded-full border border-silver/25 bg-[radial-gradient(circle_at_50%_45%,rgba(107,22,27,0.85)_0%,rgba(58,12,14,0.4)_55%,transparent_78%)]"
             />
             <img
-              src="/logo-oficial.png"
+              src="/images/logo-oficial.webp"
               alt=""
               width={56}
               height={56}
@@ -188,7 +188,7 @@ export function Header() {
       </div>
 
       {/* Menu mobile (em portal, fora do header com backdrop-filter) */}
-      {createPortal(
+      {typeof document !== 'undefined' && createPortal(
         <AnimatePresence>
         {open && (
           <motion.div
@@ -314,7 +314,7 @@ export function Header() {
               </div>
 
               <img
-                src="/logo-oficial.png"
+                src="/images/logo-oficial.webp"
                 alt=""
                 width={220}
                 height={220}

@@ -32,10 +32,10 @@ export function Footer() {
               className="group inline-flex items-center gap-4 rounded-sm"
             >
               <img
-                src="/logo-oficial.png"
+                src="/images/logo-oficial.webp"
                 alt=""
                 width={900}
-                height={901}
+                height={900}
                 loading="lazy"
                 decoding="async"
                 className="h-16 w-16 object-contain drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] transition-transform duration-700 group-hover:rotate-[10deg] sm:h-20 sm:w-20"

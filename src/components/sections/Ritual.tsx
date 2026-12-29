@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
-import { mountRitualScene } from './ritual/scene';
 import { site } from '../../config/site';
 import { useBooking } from '../../lib/bookingContext';
 import { SectionHeading } from '../Ornaments';
@@ -21,9 +20,22 @@ export function Ritual() {
 
     let disposed = false;
     let cleanup: (() => void) | null = null;
+    const observer =
+      typeof IntersectionObserver === 'undefined'
+        ? null
+        : new IntersectionObserver(
+            (entries) => {
+              if (!entries.some((entry) => entry.isIntersecting)) return;
+              observer?.disconnect();
+              void loadScene();
+            },
+            { rootMargin: '300px' },
+          );
 
-    void (async () => {
+    const loadScene = async () => {
       try {
+        const { mountRitualScene } = await import('./ritual/scene');
+        if (disposed) return;
         const fn = await mountRitualScene(host, section);
         if (disposed) {
           fn();
@@ -33,10 +45,14 @@ export function Ritual() {
       } catch {
         if (!disposed) setWebglFailed(true);
       }
-    })();
+    };
+
+    if (observer) observer.observe(section);
+    else void loadScene();
 
     return () => {
       disposed = true;
+      observer?.disconnect();
       cleanup?.();
     };
   }, []);

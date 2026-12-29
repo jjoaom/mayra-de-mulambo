@@ -88,6 +88,10 @@ export function BookingProvider({ children }: { children: ReactNode }) {
   const flashTimer = useRef<number | null>(null);
   const swapTimer = useRef<number | null>(null);
 
+  useEffect(() => {
+    if (window.location.hash === '#agendar') setView('booking');
+  }, []);
+
   useEffect(
     () => () => {
       if (flashTimer.current !== null) window.clearTimeout(flashTimer.current);

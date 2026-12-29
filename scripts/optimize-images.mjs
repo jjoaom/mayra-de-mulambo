@@ -95,6 +95,18 @@ async function run() {
     console.warn('! Original não encontrado para logo-fogo.webp: public/logo-fogo.png');
   }
 
+  const brandLogoPath = path.join(root, 'public', 'logo-oficial.png');
+  const brandLogoOut = path.join(outDir, 'logo-oficial.webp');
+  const brandLogoInfo = await sharp(brandLogoPath)
+    .resize({ width: 900, withoutEnlargement: true })
+    .webp({ quality: 82, effort: 6, alphaQuality: 90 })
+    .toFile(brandLogoOut);
+  const brandLogoBefore = (await stat(brandLogoPath)).size;
+  const brandLogoAfter = (await stat(brandLogoOut)).size;
+  console.log(
+    `logo-oficial.webp         ${String(brandLogoInfo.width).padStart(4)}x${String(brandLogoInfo.height).padEnd(4)}  ${kb(brandLogoBefore)} -> ${kb(brandLogoAfter)}`,
+  );
+
   // Favicon e ícone para iOS a partir do sigilo
   const sigil = path.join(srcDir, 'sigilmm.png');
   await sharp(sigil).trim({ threshold: 8 }).resize(256, 256, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toFile(path.join(root, 'public', 'favicon.png'));
